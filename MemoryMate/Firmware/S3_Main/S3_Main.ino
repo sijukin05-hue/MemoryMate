@@ -92,7 +92,7 @@ void handleCameraInfo() {
 
 void handleMotion() {
   if (!server.hasArg("plain")) {
-    sendJson(400, "{\"error\":\"Expected JSON body\"});
+    sendJson(400, "{\"error\":\"Expected JSON body\"}");
     return;
   }
   lastMotionEvent = server.arg("plain");
