@@ -1,0 +1,2 @@
+# Local Wi-Fi credentials; copy Secrets.example.h to Secrets.h on each board
+**/Secrets.h
