@@ -1,69 +1,90 @@
 # MemoryMate
 
-MemoryMate is the renamed project formerly called PillMate. The older product firmware folders at the repository root are intentionally preserved as historical prototypes.
+<p align="center">
+  <strong>An open, multi-board ESP32 assistive-device prototype.</strong><br>
+  Exploring connected reminders, a wearable companion, drawer control and a wireless camera.
+</p>
 
-## Project at a glance
+<p align="center">
+  <a href="https://github.com/sijukin05-hue/MemoryMate/issues"><img alt="Issues" src="https://img.shields.io/github/issues/sijukin05-hue/MemoryMate?style=for-the-badge&color=blue" /></a>
+  <a href="https://github.com/sijukin05-hue/MemoryMate/pulls"><img alt="Pull requests" src="https://img.shields.io/github/issues-pr/sijukin05-hue/MemoryMate?style=for-the-badge&color=purple" /></a>
+  <a href="https://github.com/sijukin05-hue/MemoryMate"><img alt="License status" src="https://img.shields.io/badge/status-prototype-orange?style=for-the-badge" /></a>
+  <a href="https://github.com/sijukin05-hue/MemoryMate/discussions"><img alt="Discussions" src="https://img.shields.io/badge/community-discussions-green?style=for-the-badge" /></a>
+</p>
 
-MemoryMate is an evolving multi-board assistive-device project. The current firmware foundation uses:
+> **Help us build it better.** MemoryMate is an active hardware-and-firmware project. We welcome design reviews, debugging ideas, alternative approaches and code contributions—not just completed solutions.
 
-- **ESP32-S3 N16R8:** main controller; manages the PIR sensor, hosts the device's Wi-Fi access point and serves the local dashboard.
-- **ESP32-C3 SuperMini:** controller located in the **MemoryBand** wearable; it is not the stationary PIR node.
-- **AI Thinker ESP32-CAM (OV2640):** wireless camera module. It communicates wirelessly within the current AP-mode setup; no wired data link to the S3 is intended.
-- **Laptop or phone:** connects to the MemoryMate access point to use the local interface.
+---
 
-The active network approach is **AP mode**, not a shared external router/hotspot network with every board in STA mode. See [the architecture and hardware notes](./MemoryMate/README.md).
+## What is MemoryMate?
 
-## Repository map
+MemoryMate is an experimental assistive-device project built around a four-drawer dispenser concept. The aim is to explore how several small controllers and connected components can work together as one approachable system.
 
-- `MemoryMate/Firmware/` — S3, MemoryBand C3 and ESP32-CAM firmware sources; note that the checked-in S3 sketch is an older STA-mode snapshot and the C3_Motion sketch is a legacy PIR-node test, not the current AP-mode/MemoryBand firmware.
-- `Test_Sketches/` — standalone hardware diagnostics, kept separate from production firmware.
-- `Gemini_pillbox_final_v5.1/` and `Gemini_pillstrap_final_v3/` — retained historical prototypes.
-- `Documentation/` — troubleshooting history, contribution guidance and the three-day test plan.
+The project was previously called **PillMate**. Older sketches and prototype folders may still use that name; they are retained as development history rather than presented as the current design.
 
-Keep each Arduino sketch in its own folder, preserve known-good versions, and label tests accurately. A sketch is not "working" until it has been run on the physical board.
+## The system at a glance
 
-## Current development status
+| Component | Current responsibility |
+|---|---|
+| **ESP32-S3 N16R8** | Main controller; manages the PIR sensor, hosts the device's Wi-Fi access point and serves the local dashboard |
+| **ESP32-C3 SuperMini** | Controller inside the **MemoryBand** wearable |
+| **AI Thinker ESP32-CAM (OV2640)** | Wireless camera module |
+| **Phone / laptop** | Connects to the MemoryMate access point to use the local interface |
 
-This is a work in progress, not a finished or safety-certified medical product. Some subsystems have been tested individually; full integration and several features remain incomplete. Check [MemoryMate firmware status](./MemoryMate/README.md) before relying on a feature.
+The current network approach is **AP mode**. The S3 is the access point; do not assume the boards are all connected to an external router or phone hotspot.
 
-For the latest known issues, attempted investigations and unresolved questions, see [Troubleshooting](./Documentation/TROUBLESHOOTING.md).
+```mermaid
+flowchart TB
+    U["Phone / Laptop"] <-->|"Connects to MemoryMate AP"| S3["ESP32-S3 N16R8<br/>Main controller + local dashboard"]
+    S3 --- PIR["PIR sensor<br/>managed by S3"]
+    S3 <-.->|"Wireless link<br/>(integration to verify)" .-> C3["ESP32-C3<br/>MemoryBand wearable"]
+    S3 <-.->|"Wireless camera link<br/>(integration to verify)" .-> CAM["ESP32-CAM<br/>OV2640"]
+```
 
-## Three-day engineering push
+*This is the intended board-role overview, not a claim that the complete system has passed end-to-end testing.*
 
-We have a short, three-day window to make progress on the current hardware and integration problems. We especially welcome focused help with ESP32-S3 Wi-Fi/brownout diagnosis, servo power and control, TFT + RC522 integration, C3-to-S3 communication, and ESP32-CAM connectivity.
+## What we're working on
 
-See the [three-day debugging plan](./Documentation/THREE_DAY_DEBUG_PLAN.md). If you have a better way to achieve the same goal, please suggest it—even if it uses different hardware, a different protocol, or a simpler architecture.
+- Reliable ESP32-S3 access-point startup and brownout diagnosis.
+- Repeatable control and safe power for four drawer servos.
+- TFT display and RC522 RFID integration.
+- Wireless communication between the main controller, MemoryBand and camera.
+- Bringing the current working sketches and wiring notes into a reproducible repository state.
 
-## 🤝 Suggestions, collaboration and contact
+**Current status:** this is a work in progress. Some components have been tested individually; full integration and several features remain incomplete. The checked-in S3 sketch is an older station-mode snapshot, not the current AP-mode firmware. The checked-in `C3_Motion` sketch is a legacy PIR-node experiment, not the current MemoryBand firmware.
 
-**Every useful observation can move this project forward.** You do not need to submit code to help. We welcome questions, alternative designs, component recommendations, wiring reviews, debugging ideas, and lessons from similar projects.
+## Find your way around
 
-- Open a [GitHub Issue](../../issues/new/choose) for a reproducible bug or a concrete suggestion.
-- Use [GitHub Discussions](../../discussions) for open-ended ideas and comparisons (if Discussions are enabled).
-- Submit a Pull Request for code or documentation improvements.
-- Email: **project.kiran.lights@gmail.com** — include "MemoryMate" in the subject.
+| Folder / document | What's inside |
+|---|---|
+| [`MemoryMate/Firmware/`](./MemoryMate/Firmware/) | Board firmware snapshots and configuration examples |
+| [`Test_Sketches/`](./Test_Sketches/) | Standalone hardware tests and diagnostics |
+| [`Documentation/TROUBLESHOOTING.md`](./Documentation/TROUBLESHOOTING.md) | Symptoms, investigations and unresolved problems |
+| [`Documentation/THREE_DAY_DEBUG_PLAN.md`](./Documentation/THREE_DAY_DEBUG_PLAN.md) | A focused test plan for the current engineering push |
+| [`CONTRIBUTING.md`](./CONTRIBUTING.md) | How to report issues and contribute |
 
-If you are visiting us in person, please feel free to share an idea, point out a flaw in our approach, or suggest a different way to reach the same result. Small observations are welcome; we would rather hear a thoughtful alternative than miss a useful idea.
+Start with the [detailed hardware and firmware notes](./MemoryMate/README.md) before uploading a sketch. Historical prototypes are kept for reference; check each sketch's status before using it.
 
-When suggesting an approach, please include:
-1. What you would change and what goal it achieves.
-2. Why you think it may work better.
-3. Any trade-offs, extra components, cost or complexity.
-4. A reference, schematic, example or test result if available.
+## Get involved
 
-Please do not send passwords, API keys, private information, or sensitive personal/medical details. Do not assume a proposed fix is verified until it has been tested on the actual hardware.
+You do not need to own the exact hardware or write code to help. A careful review, a datasheet, a better circuit idea or a reproducible test suggestion can be valuable.
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for ways to help and [the troubleshooting log](./Documentation/TROUBLESHOOTING.md) for work already attempted.
+- **Found a bug or have a concrete technical suggestion?** [Open an issue](https://github.com/sijukin05-hue/MemoryMate/issues/new/choose).
+- **Want to discuss an approach or compare technologies?** [Join GitHub Discussions](https://github.com/sijukin05-hue/MemoryMate/discussions).
+- **Have a code or documentation improvement?** Read [CONTRIBUTING.md](./CONTRIBUTING.md) and open a pull request.
+- **Want to see what needs attention?** Browse [open issues](https://github.com/sijukin05-hue/MemoryMate/issues) and [good first issues](https://github.com/sijukin05-hue/MemoryMate/labels/good%20first%20issue).
 
-## Safety, privacy and project maturity
+When suggesting a solution, it helps to include the goal, why your approach may work, trade-offs, and a reference or test result. Please distinguish what you have personally tested from what is only a hypothesis.
 
-MemoryMate is an experimental prototype. It must not be relied on as the sole method for medication reminders or dispensing. Any real-world medication workflow needs independent safeguards, careful validation and appropriate adult/professional oversight. During bench testing, use inert test loads rather than actual medication.
+## Safety, privacy and limitations
 
-Never commit real Wi-Fi credentials, API keys, tokens, or private contact details beyond the explicitly published project contact address. Follow the local `Secrets.example.h` instructions in the firmware README. Check the repository history as well as the current files before making a repository public: deleting a secret from the latest version does not remove it from earlier commits.
+MemoryMate is an **experimental prototype**, not a finished or safety-certified medical device. It must not be relied on as the sole medication reminder or dispensing method. Use inert test loads during development, and provide independent safeguards for any real-world medication workflow.
 
-## Getting started
+The local dashboard and board-to-board HTTP endpoints are currently intended for a trusted local test network and do not provide authentication. Do not expose them directly to the public internet. Never commit Wi-Fi passwords, API keys, tokens or private personal information. Review the repository history as well as current files before publishing changes.
 
-1. Read [the firmware architecture and setup notes](./MemoryMate/README.md).
-2. Check [Test_Sketches/README.md](./Test_Sketches/README.md) before running a diagnostic sketch.
-3. Read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a contribution.
-4. Check the troubleshooting log so investigations are not unnecessarily repeated.
+---
+
+<p align="center">
+  <strong>Have an idea? Open an issue, start a discussion, or send a pull request.</strong><br>
+  <a href="https://github.com/sijukin05-hue/MemoryMate/issues">Contribute to MemoryMate →</a>
+</p>
