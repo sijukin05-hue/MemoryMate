@@ -17,7 +17,7 @@
 **Priority A: ESP32-S3 power and boot**
 - Disconnect peripherals and inspect the board, cable and supply.
 - Run a minimal serial-only sketch; confirm stable boot and readable logs.
-- Run a minimal Wi-Fi-only test in the exact intended mode (AP or station).
+- Run a minimal Wi-Fi-only test in the current AP mode. Confirm which board hosts the AP and record its SSID/channel/IP configuration.
 - Record voltage at the board during startup with appropriate equipment if available.
 - Do not proceed to combined tests until boot and Wi-Fi results are repeatable.
 
@@ -30,28 +30,29 @@
 
 ## Day 2 — Peripheral and board isolation
 
-**S3 display and RFID**
+**S3 display, RFID and PIR**
+- Test the S3-managed PIR input independently.
 - Test TFT alone.
 - Test RC522 alone.
-- Test both together only after each passes independently.
+- Test TFT and RC522 together only after each passes independently.
 - Confirm exact controller/library, SPI pins and separate CS pins.
 - Capture the complete reset log if the watchdog reboot returns.
 
-**C3**
-- Test PIR input/event generation alone.
-- Test Wi-Fi event delivery to S3 separately.
-- Test beeper driver separately, then verify start/stop behaviour.
+**C3 MemoryBand**
+- Test the current MemoryBand C3 firmware and peripherals independently.
+- Do not use the old `C3_Motion` PIR-node sketch as the current band design.
+- Test the wearable-to-S3 wireless data path over the current AP mode separately.
 
 **ESP32-CAM**
 - Test camera initialization and power alone.
-- Test Wi-Fi association, S3 registration and JPEG endpoint in sequence.
-- Check whether the hotspot permits local client-to-client communication.
+- Test AP-mode connectivity, registration and JPEG endpoint in sequence.
+- Do not use the old shared-hotspot assumption.
 
 **Deliverable:** a subsystem matrix showing what passed independently and what fails only when combined.
 
 ## Day 3 — Integrate only proven subsystems
 
-- Integrate the S3 and C3 event path.
+- Integrate S3 PIR handling with the MemoryBand C3 communication path over the current AP-mode setup.
 - Add the camera path only if isolated camera and network tests pass.
 - Add servo control only after power and pin assignments are stable.
 - Add TFT/RFID only after the combined SPI test passes.
@@ -76,7 +77,7 @@ Include:
 1. S3 stable power, boot and Wi-Fi.
 2. Individual servo movement and safe power.
 3. RC522 and TFT independent/combined tests.
-4. C3 motion-to-S3 event communication.
+4. S3 PIR handling and MemoryBand C3 wireless communication.
 5. ESP32-CAM wireless registration and snapshots.
 6. Only then, broader feature integration.
 
