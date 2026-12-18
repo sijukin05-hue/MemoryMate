@@ -41,7 +41,7 @@ See the [three-day debugging plan](./Documentation/THREE_DAY_DEBUG_PLAN.md). If 
 - Open a [GitHub Issue](../../issues/new/choose) for a reproducible bug or a concrete suggestion.
 - Use [GitHub Discussions](../../discussions) for open-ended ideas and comparisons (if Discussions are enabled).
 - Submit a Pull Request for code or documentation improvements.
-- Email: **sijukin.05@gmail.com** — include "MemoryMate" in the subject.
+- Email: **project.kiran.lights@gmail.com** — include "MemoryMate" in the subject.
 
 If you are visiting us in person, please feel free to share an idea, point out a flaw in our approach, or suggest a different way to reach the same result. Small observations are welcome; we would rather hear a thoughtful alternative than miss a useful idea.
 
