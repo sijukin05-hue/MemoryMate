@@ -15,7 +15,7 @@ The active network approach is **AP mode**, not a shared external router/hotspot
 
 ## Repository map
 
-- `MemoryMate/Firmware/` — current S3, C3 and ESP32-CAM firmware.
+- `MemoryMate/Firmware/` — S3, MemoryBand C3 and ESP32-CAM firmware sources; note that the checked-in S3 sketch is an older STA-mode snapshot and the C3_Motion sketch is a legacy PIR-node test, not the current AP-mode/MemoryBand firmware.
 - `Test_Sketches/` — standalone hardware diagnostics, kept separate from production firmware.
 - `Gemini_pillbox_final_v5.1/` and `Gemini_pillstrap_final_v3/` — retained historical prototypes.
 - `Documentation/` — troubleshooting history, contribution guidance and the three-day test plan.
