@@ -37,8 +37,8 @@ The current network approach is **AP mode**. The S3 is the access point; do not 
 flowchart TB
     U["Phone / Laptop"] <-->|"Connects to MemoryMate AP"| S3["ESP32-S3 N16R8<br/>Main controller + local dashboard"]
     S3 --- PIR["PIR sensor<br/>managed by S3"]
-    S3 <-.->|"Wireless link<br/>(integration to verify)" .-> C3["ESP32-C3<br/>MemoryBand wearable"]
-    S3 <-.->|"Wireless camera link<br/>(integration to verify)" .-> CAM["ESP32-CAM<br/>OV2640"]
+    S3 <-.->|"Wireless link<br/>(integration to verify)"| C3["ESP32-C3<br/>MemoryBand wearable"]
+    S3 <-.->|"Wireless camera link<br/>(integration to verify)"| CAM["ESP32-CAM<br/>OV2640"]
 ```
 
 *This is the intended board-role overview, not a claim that the complete system has passed end-to-end testing.*
@@ -72,7 +72,7 @@ You do not need to own the exact hardware or write code to help. A careful revie
 - **Found a bug or have a concrete technical suggestion?** [Open an issue](https://github.com/sijukin05-hue/MemoryMate/issues/new/choose).
 - **Want to discuss an approach or compare technologies?** [Join GitHub Discussions](https://github.com/sijukin05-hue/MemoryMate/discussions).
 - **Have a code or documentation improvement?** Read [CONTRIBUTING.md](./CONTRIBUTING.md) and open a pull request.
-- **Want to see what needs attention?** Browse [open issues](https://github.com/sijukin05-hue/MemoryMate/issues) and [good first issues](https://github.com/sijukin05-hue/MemoryMate/labels/good%20first%20issue).
+- **Want to see what needs attention?** Browse the [open issues](https://github.com/sijukin05-hue/MemoryMate/issues) and pick a topic you know well.
 
 When suggesting a solution, it helps to include the goal, why your approach may work, trade-offs, and a reference or test result. Please distinguish what you have personally tested from what is only a hypothesis.
 
