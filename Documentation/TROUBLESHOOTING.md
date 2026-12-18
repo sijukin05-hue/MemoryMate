@@ -11,11 +11,11 @@ This document records issues raised during development, what has been tried or d
 
 ## ESP32-S3 N16R8
 
-### Wi-Fi access point / Wi-Fi startup not appearing
-- **Observed:** the expected AP/startup indication was not appearing during one round of tests.
-- **Investigated:** startup was isolated from other peripherals; serial output and power behaviour were examined.
-- **Important distinction:** later testing also involved a station/local-network architecture. AP mode and station mode are different tests; record which mode a sketch is actually using.
-- **Status:** unresolved in the available notes. Capture a minimal Wi-Fi-only sketch, board package version, exact power source and complete boot log before changing the production firmware.
+### Current Wi-Fi architecture: AP mode
+- **Current correction:** the project is currently using Wi-Fi AP mode, not a shared router/phone-hotspot STA arrangement.
+- **Board roles:** the S3 is the main controller and manages the PIR sensor; the C3 is in the wearable MemoryBand.
+- **Repository mismatch:** checked-in S3, C3 and camera sketches still include older STA-mode/PIR-node assumptions. They are historical code until updated and tested against the current AP-mode topology.
+- **Status:** documentation corrected; firmware alignment and end-to-end AP-mode validation remain outstanding. Do not follow old instructions that tell all boards to join the same external hotspot.
 
 ### Brownout during Wi-Fi startup
 - **Observed:** serial output included `E BOD: Brownout detector was triggered`, including a test where other peripherals were disconnected.
@@ -46,20 +46,20 @@ This document records issues raised during development, what has been tried or d
 - **Decision:** avoid LittleFS/onboard audio storage for the immediate prototype; fetch/play audio from the phone because playback after the phone disconnects is not currently required.
 - **Status:** this is a requirements trade-off, not a completed audio implementation. Validate the chosen streaming path, buffering and reconnect behaviour separately. MAX98357A wiring and playback integration remain to be verified.
 
-## ESP32-C3 SuperMini
+## ESP32-C3 SuperMini — MemoryBand
 
-### Motion sensing and beeper coordination
-- **Architecture clarification:** the PIR was clarified as belonging to the C3 in the current repository firmware foundation; earlier discussions also described a different S3-PIR arrangement. Use the actual current sketch and wiring as the source of truth, and do not mix the two architectures.
-- **Current repository foundation:** C3 PIR event reporting to the S3 over Wi-Fi.
-- **Earlier beeper concept:** two beepers driven using GPIO1 and GPIO2 through 2N2222 transistors was discussed.
-- **Status:** validate sensor input, event reporting, beeper driver wiring and stop/start logic independently. Confirm pin assignments from the actual board and sketch before wiring.
+- **Current architecture correction:** the C3 is located in the wearable MemoryBand. It is not the stationary PIR controller.
+- **PIR ownership:** the ESP32-S3 manages the PIR sensor. Its exact GPIO and current wiring must be taken from the active S3 hardware setup; do not infer it from the old C3 sketch.
+- **Repository mismatch:** `C3_Motion` is an older PIR-node prototype and is not an accurate representation of the current MemoryBand firmware.
+- **Status:** document the C3's current band peripherals, pin map and message protocol only after checking the active band sketch and physical wiring.
 
 ## AI Thinker ESP32-CAM
 
 ### Wireless camera communication
-- **Decision:** camera data communication is wireless over the same local 2.4 GHz network; no wired S3-to-CAM data link is intended.
-- **Repository foundation:** camera registers its IP with the S3 and serves JPEG snapshots over HTTP.
-- **Status:** validate power stability, camera initialization, Wi-Fi association, registration and snapshot retrieval as separate steps.
+- **Current network mode:** AP mode, not shared external Wi-Fi/STA mode.
+- **Decision:** no wired S3-to-CAM data link is intended.
+- **Repository mismatch:** the checked-in camera sketch still uses STA-mode association and must be updated to the actual AP-mode topology before it can be treated as current.
+- **Status:** validate power stability, camera initialization, AP association, registration and snapshot retrieval as separate steps.
 
 ### Possible damage after voltage applied to IO15
 - **Observed:** concern was raised that the camera board may have been damaged after 5 V was connected to IO15.
@@ -67,8 +67,9 @@ This document records issues raised during development, what has been tried or d
 
 ## System-level decisions and open questions
 
-- **Network:** a phone hotspot was used for the school demonstration. All boards need to be on the same 2.4 GHz network, and some hotspots may prevent connected clients from talking to one another.
-- **Board roles:** current repository firmware documents S3 as main controller, C3 as PIR event node, and CAM as wireless camera. Keep the pin map and architecture diagram synchronized with the code actually being tested.
+- **Network:** the current setup uses Wi-Fi AP mode. Older notes about all boards joining a phone hotspot are not the current topology.
+- **Board roles:** S3 is main controller and manages PIR; C3 is in the MemoryBand; ESP32-CAM is the wireless camera. Keep diagrams and code aligned with the hardware actually being tested.
+
 - **Timekeeping:** DS1302 RTC and NTP-with-backup were discussed. The final timekeeping design remains to be validated.
 - **MemoryBand:** ADXL345 was identified for possible future use, but its integration was deferred.
 - **Full integration:** TFT UI, RFID, audio, scheduler, persistent event storage and complete dispensing workflow are not all validated together.
