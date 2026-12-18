@@ -62,6 +62,6 @@ Label every proposed fix as **untested**, **tested once**, or **reproduced/verif
 
 ## Contact
 
-GitHub Issues and Discussions are preferred so technical details remain visible and useful to everyone. Project email: **sijukin.05@gmail.com**. Please put "MemoryMate" in the subject and do not include passwords, private data or sensitive medical information.
+GitHub Issues and Discussions are preferred so technical details remain visible and useful to everyone. Project email: **project.kiran.lights@gmail.com**. Please put "MemoryMate" in the subject and do not include passwords, private data or sensitive medical information.
 
 Thank you for helping us explore better solutions. Every thoughtful step helps.
