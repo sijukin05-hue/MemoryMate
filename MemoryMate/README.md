@@ -113,7 +113,7 @@ The dashboard requests status periodically and asks the camera directly for a JP
 
 ### ESP32-C3 / MemoryBand firmware
 
-The ESP32-C3 belongs to the MemoryBand wearable. The older `C3_Motion` sketch is a legacy PIR-node experiment and must not be treated as the current band firmware or as the source of the stationary PIR behavior. The S3 manages the PIR.
+The ESP32-C3 belongs to the MemoryBand wearable. The older `C3_Motion` sketch is a legacy PIR-node experiment and must not be treated as the current band firmware or as the source of the stationary PIR behavior. The S3 manages the PIR. The current MemoryBand C3 sketch needs to be added/identified before the firmware folder can be considered a faithful snapshot of the active hardware.
 
 ### ESP32-CAM sketch
 
@@ -134,20 +134,19 @@ Each board has a `Config.h` and a `Secrets.example.h`. The real local `Secrets.h
 1. Install Arduino IDE 2.x and the Espressif ESP32 board package.
 2. Install the `ESP32Servo` library for the S3 sketch. The camera sketch uses `esp_camera.h` from the ESP32 Arduino core.
 3. Configure the S3's AP-mode settings in its local configuration; keep credentials out of Git. Do not assume shared external-network credentials are required.
-4. Select the correct board/port and upload the active S3 firmware.
-5. Connect a phone or laptop to the MemoryMate access point and use the S3's configured local address.
-6. Configure and upload the current MemoryBand C3 and wireless camera firmware according to their actual AP-mode client/link requirements.
+4. **Do not use the currently checked-in `S3_Main.ino` as the AP-mode upload image**; its Wi-Fi code is still STA mode and is known to be out of sync with the user's current setup.
+5. The live setup uses AP mode. The current AP-mode S3 sketch and current MemoryBand/CAM client sketches must be committed before these build steps can be made reproducible.
 
-The active setup is AP mode. Verify which devices currently associate with the S3 access point from the active sketches; do not follow the obsolete shared-hotspot STA instructions above.
+The active setup is AP mode. The repository's older STA-mode instructions and sketches are historical until replaced with the exact working AP-mode versions.
 
 ## 5. Current maturity: implemented versus unverified
 
 **Present in the current sketches (code-level implementation):**
 - S3 local HTTP dashboard and JSON status endpoint.
 - Four S3 servo outputs with direct angle commands.
-- S3-managed PIR detection (verify against the active S3 sketch).
-- ESP32-C3 MemoryBand firmware role (current band behavior/pin map needs verification against the latest band sketch).
-- Wireless camera behavior as implemented by the active AP-mode camera sketch.
+- S3-managed PIR is the current hardware responsibility (the checked-in S3 sketch needs to be brought into sync with the live AP-mode firmware).
+- ESP32-C3 is the MemoryBand controller (the current band sketch/behavior/pin map still needs to be committed).
+- Wireless camera behavior in the current AP-mode arrangement still needs to be verified against its active sketch.
 - Basic Wi-Fi reconnect attempts.
 
 **Not yet established as a reliable, integrated physical system:**
