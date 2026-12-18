@@ -10,11 +10,11 @@ The current firmware is split across three independent Arduino sketches:
 
 | Board | Role in the current firmware | Main link |
 |---|---|---|
-| ESP32-S3 N16R8 | Main controller, local HTTP server/dashboard, four servo signals, receives motion events, tracks camera registration | Wi-Fi station mode |
-| ESP32-C3 SuperMini | Reads a PIR sensor and sends motion events to the S3 | Wi-Fi + HTTP POST |
+| ESP32-S3 N16R8 | Main controller; manages the PIR sensor; hosts the local dashboard/AP; controls four servo outputs and coordinates the camera | Wi-Fi access-point (AP) mode |
+| ESP32-C3 SuperMini | Controller for the wearable MemoryBand; it is not the stationary PIR node | Wireless link to the S3; exact current band data/protocol must be documented from the active sketch |
 | AI Thinker ESP32-CAM with OV2640 | Captures JPEG images, serves them over HTTP and periodically registers its IP with the S3 | Wi-Fi + HTTP |
 
-A laptop or phone browser opens the S3's local IP address. All three boards are intended to join the same 2.4 GHz Wi-Fi network (a phone hotspot has been used for demonstrations). The camera has **no wired data connection** to the S3: image transfer is over Wi-Fi.
+The current network setup is **AP mode**, not the shared-router/phone-hotspot STA arrangement described in older notes. The S3 manages the PIR sensor directly. The C3 is part of the wearable MemoryBand. The ESP32-CAM remains wireless; it has no wired data connection to the S3. The exact AP host/client association and current C3-to-S3 band protocol should be kept aligned with the active sketches.
 
 ```text
              Laptop / phone browser
@@ -62,17 +62,17 @@ The S3 is intended to host the dashboard and coordinate the other boards.
 
 **Audio caveats:** a MAX98357A module and a 5 V, 5 W speaker have been discussed. The I2S wiring above is a proposed connection, not a verified playback system. An earlier INMP441 microphone idea was abandoned in favour of RFID; microphone capture is not part of the current plan. The immediate audio requirement was to fetch/play audio from the phone rather than store it in LittleFS, because playback after the phone disconnects is not required. That streaming path is not yet implemented in this firmware foundation.
 
-### Motion node — ESP32-C3 SuperMini
+### Wearable controller — ESP32-C3 SuperMini
 
 | Peripheral | Signal | GPIO | Evidence and status |
 |---|---|---:|---|
 | PIR sensor | OUT | GPIO 4 | Current C3 firmware configuration; verify against the physical wiring |
 
-The current C3 sketch detects a LOW-to-HIGH PIR transition and sends an HTTP event to the S3. It applies a 5-second cooldown. Older discussions included two beepers driven through 2N2222 transistors on GPIO 1 and GPIO 2, but those beepers are **not implemented in the current C3 sketch**. Do not treat that older concept as the current wiring diagram.
+The C3 belongs to the wearable MemoryBand. It does **not** host the stationary PIR sensor; the S3 manages that sensor. The precise current MemoryBand peripherals, GPIO assignments and wireless message format must be confirmed against the active band firmware before documenting them. The older `C3_Motion` sketch in this repository is a stale prototype and must not be treated as the current band firmware.
 
 ### Camera — AI Thinker ESP32-CAM (OV2640)
 
-The camera sketch uses the standard AI Thinker ESP32-CAM camera pin map in its source. It initializes the OV2640, joins the same Wi-Fi network, exposes a JPEG capture endpoint and sends its local IP to the S3. It periodically re-registers so the S3 can track whether the camera has been heard from recently.
+The camera sketch uses the standard AI Thinker ESP32-CAM camera pin map in its source. It initializes the OV2640 and communicates wirelessly with the S3 using the current AP-mode network. The existing registration/JPEG HTTP code is a previous STA-mode implementation and must be updated and tested for the current AP arrangement before being considered current.
 
 The camera pin map is defined in `MemoryMate/Firmware/ESP32_CAM/ESP32_CAM.ino`; do not reuse those camera GPIOs for unrelated peripherals. The board's power stability and current physical condition still need to be established by isolated testing.
 
@@ -95,7 +95,7 @@ The S3 sketch currently:
 
 1. Starts Serial at 115200 baud before its startup messages.
 2. Attaches four servo objects using the pin and pulse-range constants in `Config.h`, then commands an initial 90° position.
-3. Connects to Wi-Fi in **station (STA) mode**, not access-point mode.
+3. Uses the current **Wi-Fi AP-mode** architecture (the checked-in sketch still needs its networking implementation brought into line with this documented current setup).
 4. Starts an HTTP server on port 80 and attempts to start mDNS using the configured hostname.
 5. Serves a browser dashboard with system status, four servo sliders, a camera snapshot action and the latest motion-event information.
 6. Accepts motion-event POSTs from the C3.
@@ -154,7 +154,7 @@ Each board has a `Config.h` and a `Secrets.example.h`. The real local `Secrets.h
 7. Upload the C3 sketch and the ESP32-CAM sketch to their respective boards.
 8. Connect the browser device to the same local network and open the S3 IP address.
 
-The current code uses a Wi-Fi network that allows local client-to-client communication. It does not create a Wi-Fi AP itself.
+The current design uses AP mode. The checked-in firmware and example configuration files still contain older STA-mode settings and must be updated before a public release or a fresh firmware upload. Do not follow the old shared-hotspot setup instructions.
 
 ## 5. Current maturity: implemented versus unverified
 
@@ -173,7 +173,7 @@ The current code uses a Wi-Fi network that allows local client-to-client communi
 - RFID-based workflows.
 - RTC/NTP timekeeping and medication scheduling.
 - Persistent storage, event history and complete dispensing logic.
-- Full end-to-end testing of all three boards on the intended hotspot/network.
+- Full end-to-end testing of all three boards in the current AP-mode topology.
 - Production safety, reliability, accessibility or medical-device validation.
 
 See [the troubleshooting log](../Documentation/TROUBLESHOOTING.md) for the symptoms and investigations already recorded, and [the three-day debugging plan](../Documentation/THREE_DAY_DEBUG_PLAN.md) for a test sequence.
@@ -185,7 +185,7 @@ We welcome technically specific alternatives, not just fixes to the existing app
 1. What measurements and isolation sequence would best identify the S3 brownout during Wi-Fi startup?
 2. What is a robust power architecture for four servos plus the S3, with appropriate grounding and transient handling?
 3. How would you plan the S3 SPI bus and pin assignments for the TFT and RC522 on an N16R8 board, given the GPIO36/37 concern?
-4. Is HTTP over a shared local Wi-Fi network a sensible C3-to-S3 event link for this prototype, or is there a simpler/more robust alternative?
+4. What is the best wireless link between the MemoryBand's C3 and the S3-hosted AP for the wearable's current data needs?
 5. What are the likely weak points in the ESP32-CAM registration/snapshot approach, especially on a phone hotspot?
 
 If you suggest a change, please explain the reason, trade-offs, extra parts/software, and a practical way to test it. A schematic, datasheet, example project or measured result is especially helpful.
