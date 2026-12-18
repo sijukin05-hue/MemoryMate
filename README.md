@@ -1,25 +1,69 @@
 # MemoryMate
 
-This repository contains the MemoryMate project firmware and earlier product prototypes.
+MemoryMate is the renamed project formerly called PillMate. The older product firmware folders at the repository root are intentionally preserved as historical prototypes.
 
-## Current firmware
+## Project at a glance
 
-The current three-board firmware foundation is in [MemoryMate](./MemoryMate/README.md):
+MemoryMate is an evolving multi-board assistive-device project. The current firmware foundation uses:
 
-- ESP32-S3 N16R8 main controller and local dashboard
-- ESP32-C3 SuperMini PIR motion node
-- Wireless AI Thinker ESP32-CAM / OV2640
+- **ESP32-S3 N16R8:** main controller, local HTTP dashboard, four servo outputs, receives C3 motion events, and registers/monitors the camera.
+- **ESP32-C3 SuperMini:** motion/PIR node; reports motion events to the S3 over Wi-Fi.
+- **AI Thinker ESP32-CAM (OV2640):** wireless camera; joins the same 2.4 GHz network, registers with the S3, and serves JPEG snapshots over HTTP.
+- **Laptop or phone browser:** opens the S3 dashboard on the same local network.
 
-The ESP32-CAM communicates with the S3 over the same local Wi-Fi network; it has no wired data connection to the S3.
+The ESP32-CAM has no wired data connection to the S3. Camera images travel over Wi-Fi. See [the architecture and hardware notes](./MemoryMate/README.md).
 
-## Hardware notes
+## Repository map
 
-The 1.8-inch 128x160 V1 TFT has been tested working on the S3 using GPIO 36 (SCK), 37 (MOSI/SDA), 38 (DC/A0), 39 (RESET), and 40 (CS). The TFT driver/UI and SD-card support are documented as pending firmware integration because the exact controller and SD chip-select have not yet been recorded.
+- `MemoryMate/Firmware/` — current S3, C3 and ESP32-CAM firmware.
+- `Test_Sketches/` — standalone hardware diagnostics, kept separate from production firmware.
+- `Gemini_pillbox_final_v5.1/` and `Gemini_pillstrap_final_v3/` — retained historical prototypes.
+- `Documentation/` — troubleshooting history, contribution guidance and the three-day test plan.
 
-## Existing prototypes
+Keep each Arduino sketch in its own folder, preserve known-good versions, and label tests accurately. A sketch is not "working" until it has been run on the physical board.
 
-The original Gemini pillbox and pillstrap firmware folders are retained at the repository root as historical project code. New MemoryMate development belongs in the MemoryMate folder.
+## Current development status
 
-## Credentials
+This is a work in progress, not a finished or safety-certified medical product. Some subsystems have been tested individually; full integration and several features remain incomplete. Check [MemoryMate firmware status](./MemoryMate/README.md) before relying on a feature.
 
-Do not commit Wi-Fi credentials. Follow the local Secrets.example.h instructions in the MemoryMate firmware README.
+For the latest known issues, attempted investigations and unresolved questions, see [Troubleshooting](./Documentation/TROUBLESHOOTING.md).
+
+## Three-day engineering push
+
+We have a short, three-day window to make progress on the current hardware and integration problems. We especially welcome focused help with ESP32-S3 Wi-Fi/brownout diagnosis, servo power and control, TFT + RC522 integration, C3-to-S3 communication, and ESP32-CAM connectivity.
+
+See the [three-day debugging plan](./Documentation/THREE_DAY_DEBUG_PLAN.md). If you have a better way to achieve the same goal, please suggest it—even if it uses different hardware, a different protocol, or a simpler architecture.
+
+## 🤝 Suggestions, collaboration and contact
+
+**Every useful observation can move this project forward.** You do not need to submit code to help. We welcome questions, alternative designs, component recommendations, wiring reviews, debugging ideas, and lessons from similar projects.
+
+- Open a [GitHub Issue](../../issues/new/choose) for a reproducible bug or a concrete suggestion.
+- Use [GitHub Discussions](../../discussions) for open-ended ideas and comparisons (if Discussions are enabled).
+- Submit a Pull Request for code or documentation improvements.
+- Email: **sijukin.05@gmail.com** — include "MemoryMate" in the subject.
+
+If you are visiting us in person, please feel free to share an idea, point out a flaw in our approach, or suggest a different way to reach the same result. Small observations are welcome; we would rather hear a thoughtful alternative than miss a useful idea.
+
+When suggesting an approach, please include:
+1. What you would change and what goal it achieves.
+2. Why you think it may work better.
+3. Any trade-offs, extra components, cost or complexity.
+4. A reference, schematic, example or test result if available.
+
+Please do not send passwords, API keys, private information, or sensitive personal/medical details. Do not assume a proposed fix is verified until it has been tested on the actual hardware.
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for ways to help and [the troubleshooting log](./Documentation/TROUBLESHOOTING.md) for work already attempted.
+
+## Safety, privacy and project maturity
+
+MemoryMate is an experimental prototype. It must not be relied on as the sole method for medication reminders or dispensing. Any real-world medication workflow needs independent safeguards, careful validation and appropriate adult/professional oversight. During bench testing, use inert test loads rather than actual medication.
+
+Never commit real Wi-Fi credentials, API keys, tokens, or private contact details beyond the explicitly published project contact address. Follow the local `Secrets.example.h` instructions in the firmware README. Check the repository history as well as the current files before making a repository public: deleting a secret from the latest version does not remove it from earlier commits.
+
+## Getting started
+
+1. Read [the firmware architecture and setup notes](./MemoryMate/README.md).
+2. Check [Test_Sketches/README.md](./Test_Sketches/README.md) before running a diagnostic sketch.
+3. Read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a contribution.
+4. Check the troubleshooting log so investigations are not unnecessarily repeated.
