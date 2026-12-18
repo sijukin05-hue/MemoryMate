@@ -87,16 +87,9 @@ All current board firmware is written as Arduino sketches for the Espressif ESP3
 
 Path: `MemoryMate/Firmware/S3_Main/S3_Main.ino`
 
-The S3 sketch currently:
+**Repository accuracy warning:** the user's current hardware setup uses **AP mode**, and the ESP32-S3 manages the PIR sensor. However, the checked-in `S3_Main.ino` is an older snapshot: it calls `WiFi.mode(WIFI_STA)` / `WiFi.begin(...)`, and its old event model refers to C3 motion events. It does **not** represent the current AP-mode firmware or current board roles. Do not upload this sketch expecting the current setup. The working AP-mode S3 source still needs to be added.
 
-1. Starts Serial at 115200 baud before its startup messages.
-2. Attaches four servo objects using the pin and pulse-range constants in `Config.h`, then commands an initial 90° position.
-3. Connects to Wi-Fi in **station (STA) mode**, not access-point mode.
-4. Starts an HTTP server on port 80 and attempts to start mDNS using the configured hostname.
-5. Serves a browser dashboard with system status, four servo sliders, a camera snapshot action and the latest motion-event information.
-6. Accepts motion-event POSTs from the C3.
-7. Accepts camera registration POSTs and marks the camera offline when its registration heartbeat becomes stale.
-8. Retries Wi-Fi connection attempts from the main loop if disconnected.
+The following HTTP-route notes describe only that older checked-in snapshot, not a guarantee about the current AP-mode firmware.
 
 Current HTTP routes:
 
