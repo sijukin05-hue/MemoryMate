@@ -6,12 +6,12 @@ MemoryMate is the renamed project formerly called PillMate. The older product fi
 
 MemoryMate is an evolving multi-board assistive-device project. The current firmware foundation uses:
 
-- **ESP32-S3 N16R8:** main controller, local HTTP dashboard, four servo outputs, receives C3 motion events, and registers/monitors the camera.
-- **ESP32-C3 SuperMini:** motion/PIR node; reports motion events to the S3 over Wi-Fi.
-- **AI Thinker ESP32-CAM (OV2640):** wireless camera; joins the same 2.4 GHz network, registers with the S3, and serves JPEG snapshots over HTTP.
-- **Laptop or phone browser:** opens the S3 dashboard on the same local network.
+- **ESP32-S3 N16R8:** main controller; manages the PIR sensor; hosts the current Wi-Fi AP and local dashboard; controls the four servo outputs.
+- **ESP32-C3 SuperMini:** controller inside the wearable MemoryBand, not the stationary PIR node.
+- **AI Thinker ESP32-CAM (OV2640):** wireless camera; communicates with the S3 over the current AP-mode network.
+- **Laptop or phone:** connects to the current AP-mode network to access the dashboard.
 
-The ESP32-CAM has no wired data connection to the S3. Camera images travel over Wi-Fi. See [the architecture and hardware notes](./MemoryMate/README.md).
+The ESP32-CAM has no wired data connection to the S3. Camera communication is wireless. Some checked-in sketches still contain older STA-mode/PIR-node code and need to be brought into line with the current hardware arrangement. See [the architecture and hardware notes](./MemoryMate/README.md).
 
 ## Repository map
 
