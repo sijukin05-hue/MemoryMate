@@ -2,6 +2,8 @@
 
 This document records issues raised during development, what has been tried or decided, and what remains to be verified. It deliberately distinguishes a design decision from a proven hardware fix.
 
+**Architecture correction (2026-12-18):** The ESP32-S3 manages the PIR sensor and is currently being used in **AP mode**. The ESP32-C3 is inside the **MemoryBand** wearable; it is not the PIR node. The checked-in `S3_Main.ino` still contains STA-mode code, and `C3_Motion.ino` is an older PIR-node experiment. These tracked sketches are out of sync with the current hardware setup and must not be presented as the current upload-ready firmware until replaced with the working versions.
+
 **Status meanings**
 - **Observed:** the symptom was reported.
 - **Investigated:** a diagnostic or isolation step was attempted.
@@ -14,7 +16,7 @@ This document records issues raised during development, what has been tried or d
 ### Wi-Fi access point / Wi-Fi startup not appearing
 - **Observed:** the expected AP/startup indication was not appearing during one round of tests.
 - **Investigated:** startup was isolated from other peripherals; serial output and power behaviour were examined.
-- **Important distinction:** later testing also involved a station/local-network architecture. AP mode and station mode are different tests; record which mode a sketch is actually using.
+- **Current setup correction:** the active setup is AP mode. The tracked `S3_Main.ino` is an older STA-mode snapshot and does not represent the current setup. Do not use that file as proof that AP mode is working or upload it expecting AP mode.
 - **Status:** unresolved in the available notes. Capture a minimal Wi-Fi-only sketch, board package version, exact power source and complete boot log before changing the production firmware.
 
 ### Brownout during Wi-Fi startup
