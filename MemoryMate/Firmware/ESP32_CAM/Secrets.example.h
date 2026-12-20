@@ -1,3 +1,6 @@
 #pragma once
-#define WIFI_SSID "YOUR_HOTSPOT_NAME"
-#define WIFI_PASSWORD "YOUR_HOTSPOT_PASSWORD"
+
+// Copy this file to Secrets.h and set your own values.
+// Do not commit Secrets.h.
+#define CAM_AP_SSID "MemoryMate-CAM"
+#define CAM_AP_PASSWORD "ChangeThis123"
