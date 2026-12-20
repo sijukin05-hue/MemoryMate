@@ -1,5 +1,6 @@
 #include "esp_camera.h"
 #include <WiFi.h>
+#include <cstring>
 #include "esp_http_server.h"
 #include "Config.h"
 
